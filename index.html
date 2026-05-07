@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TOEFL iBT® | 5 Complete Tests | Real Exam Simulation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Inter',sans-serif;
+            background: linear-gradient(145deg, #0f0b2e 0%, #1e1a5a 40%, #3a2c7a 100%);
+            min-height:100vh; padding:2rem 1.5rem; color:#c0ffb0;
+        }
+        body::before {
+            content:''; position:fixed; top:0; left:0; width:100%; height:100%;
+            background: radial-gradient(circle at 30% 20%, rgba(120,100,230,0.2) 0%, rgba(30,20,80,0.5) 90%);
+            pointer-events:none; z-index:0;
+        }
+        .exam-container { max-width:1300px; margin:0 auto; position:relative; z-index:2; }
+        .hero {
+            text-align:center; margin-bottom:2rem; backdrop-filter:blur(14px);
+            background:rgba(0,0,0,0.3); border-radius:2.5rem; padding:1.2rem 2rem;
+            border:1px solid rgba(170,255,150,0.3);
+        }
+        .hero h1 {
+            font-size:2rem; font-weight:700;
+            background:linear-gradient(135deg, #e0ffc0, #aaff99);
+            -webkit-background-clip:text; background-clip:text; color:transparent;
+        }
+        .test-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1.5rem; margin-top:1rem; }
+        .test-card {
+            background:rgba(20,15,55,0.8); backdrop-filter:blur(12px); border-radius:1.8rem;
+            padding:1.5rem; border:1px solid rgba(150,255,120,0.4); transition:transform 0.2s, box-shadow 0.2s;
+            cursor:pointer; text-align:center;
+        }
+        .test-card:hover {
+            transform:translateY(-5px); box-shadow:0 20px 30px -12px rgba(0,0,0,0.5);
+            border-color:#9eff7e; background:rgba(30,25,70,0.9);
+        }
+        .test-icon { font-size:3rem; margin-bottom:0.5rem; }
+        .test-card h2 { font-size:1.6rem; margin-bottom:0.3rem; background:linear-gradient(120deg, #e5ffc0, #b0ff88); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .exam-area { display:none; }
+        .glass-card {
+            background:rgba(10,8,35,0.75); backdrop-filter:blur(14px); border-radius:2rem; padding:2rem;
+            border:1px solid rgba(150,255,120,0.3); box-shadow:0 30px 40px -20px rgba(0,0,0,0.5);
+        }
+        .section-indicator { display:flex; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+        .section-title { font-size:1.6rem; font-weight:700; background:linear-gradient(120deg, #e5ffc0, #b0ff88); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .progress-steps { display:flex; gap:0.6rem; background:rgba(0,0,0,0.45); padding:0.4rem 1rem; border-radius:60px; flex-wrap:wrap; }
+        .step { width:2.2rem; height:2.2rem; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(255,255,255,0.1); font-weight:600; color:#c5ffaa; font-size:0.8rem; }
+        .step.active { background:linear-gradient(145deg, #6c8c4a, #9eff7e); color:#0f2f00; box-shadow:0 0 12px #b9ff93; }
+        .step.completed { background:#3a5c2a; color:#e1ffc7; border:1px solid #a3ff87; }
+        .passage-box { background:rgba(0,0,0,0.45); border-radius:1.5rem; padding:1.5rem; margin-bottom:1.8rem; border-left:6px solid #a3ff87; max-height:450px; overflow-y:auto; font-size:1rem; line-height:1.65; }
+        .question-item { background:rgba(255,255,255,0.05); margin-bottom:1.5rem; padding:1.2rem; border-radius:1.2rem; }
+        .options { display:flex; flex-direction:column; gap:0.6rem; padding-left:0.5rem; }
+        .option label { margin-left:0.5rem; color:#d0ffb5; cursor:pointer; }
+        input[type="radio"] { accent-color:#8eff6e; }
+        input[type="text"], .fill-input, textarea {
+            background:#14102e; border:1px solid #8eff7a; border-radius:2rem;
+            padding:0.6rem 1rem; color:#e2ffcd; width:100%; margin-top:0.3rem;
+            font-family:'Inter',sans-serif;
+        }
+        textarea { border-radius:1.2rem; resize:vertical; font-size:1rem; }
+        button {
+            background:linear-gradient(95deg, #5c8a44, #8bc34a); border:none;
+            padding:0.8rem 1.8rem; border-radius:3rem; font-weight:600; color:#0f2a00;
+            cursor:pointer; display:inline-flex; align-items:center; gap:0.6rem;
+            font-family:'Inter',sans-serif; transition:all 0.2s;
+        }
+        button:hover { filter:brightness(1.1); transform:translateY(-2px); }
+        button:disabled { opacity:0.5; cursor:not-allowed; filter:none; transform:none; }
+        .btn-outline { background:rgba(255,255,240,0.12); color:#d2ffb5; border:1px solid #9eff78; }
+        .btn-record { background:linear-gradient(95deg, #c0392b, #e74c3c); color:#fff; }
+        .btn-record.recording { animation:pulse-record 1.5s infinite; }
+        @keyframes pulse-record { 0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,0.6);} 50%{box-shadow:0 0 0 20px rgba(231,76,60,0);} }
+        .btn-stop { background:linear-gradient(95deg, #555, #333); color:#fff; }
+        .score-panel { margin-top:2rem; background:rgba(0,0,0,0.65); border-radius:1.5rem; padding:1.2rem; text-align:center; }
+        .final-score { font-size:2rem; font-weight:800; background:linear-gradient(135deg,#e5ffb0,#a5ff6e); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .audio-btn { background:#3e6132; color:#e6ffcf; padding:0.4rem 1rem; border-radius:2rem; font-size:0.8rem; margin-right:0.5rem; cursor:pointer; border:none; font-family:'Inter',sans-serif; }
+        .word-chip { background:#5f7a48; padding:0.3rem 0.9rem; border-radius:2rem; display:inline-block; margin:0.2rem; font-size:0.9rem; }
+        .fill-blank-inline { display:inline-block; margin:0 0.4rem; background:#2a2555; padding:0.3rem 0.7rem; border-radius:1.2rem; }
+        .fill-blank-inline input { width:140px; display:inline-block; margin:0 0 0 0.5rem; padding:0.4rem 0.6rem; font-size:1rem; text-align:center; background:#1a163b; color:#e2ffcd; border:1px solid #8eff7a; border-radius:2rem; font-family:'Inter',sans-serif; }
+        .academic-text { background:#1a163b; padding:1.8rem; border-radius:1.5rem; margin-bottom:1rem; line-height:2; font-size:1.05rem; font-weight:500; }
+        .sentence-item { background:#201d47; margin-bottom:1.2rem; padding:1rem; border-radius:1rem; }
+        .missing-hint { font-size:0.7rem; color:#b8ffa0; margin-left:0.5rem; }
+        .comment-box { background:#1a1640; border-radius:1rem; padding:1rem; margin-top:1rem; border-left:4px solid #9eff7e; }
+        .comment-agree { border-left-color:#6eff6e; }
+        .comment-disagree { border-left-color:#ffaa6e; }
+        .lecture-block { background:#1f1b4a; border-radius:1rem; padding:1rem; margin-bottom:2rem; }
+        hr { border-color:#6faa55; margin:1rem 0; }
+        .back-to-menu { margin-bottom:1rem; text-align:left; }
+        .info-text { background:rgba(0,0,0,0.4); backdrop-filter:blur(8px); border-radius:1.5rem; padding:1.5rem; margin-top:2rem; text-align:center; border:1px solid rgba(150,255,120,0.3); font-size:0.95rem; line-height:1.5; color:#d0ffb5; }
+        .info-text i { margin-right:0.5rem; color:#aaff88; }
+        .mic-container { background:#1a163b; border-radius:1.5rem; padding:2rem; text-align:center; margin:1rem 0; border:2px solid rgba(150,255,120,0.3); }
+        .mic-circle { width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,0.1); display:inline-flex; align-items:center; justify-content:center; font-size:2.5rem; cursor:pointer; transition:all 0.3s; border:3px solid rgba(150,255,120,0.5); margin:1rem; }
+        .mic-circle.recording { background:rgba(231,76,60,0.3); border-color:#e74c3c; animation:pulse-mic 1s infinite; }
+        @keyframes pulse-mic { 0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,0.5);} 50%{box-shadow:0 0 0 30px rgba(231,76,60,0);} }
+        .timer-display { font-size:3rem; font-weight:800; color:#e5ffb0; margin:1rem 0; font-variant-numeric:tabular-nums; font-family:'Inter',monospace; }
+        .transcript-box { background:rgba(0,0,0,0.5); border-radius:1rem; padding:1rem; margin-top:1rem; min-height:80px; text-align:left; font-style:italic; color:#d0ffb5; border:1px dashed rgba(150,255,120,0.4); }
+        .email-scenario { background:#1a163b; border-radius:1.5rem; padding:1.5rem; margin-bottom:1.5rem; border:2px solid #3a5c2a; }
+        .email-header { border-bottom:1px solid rgba(150,255,120,0.3); padding-bottom:0.8rem; margin-bottom:0.8rem; color:#aaff88; font-weight:600; }
+        .qa-prompt { background:#1a163b; border-radius:1rem; padding:1rem; margin-bottom:1rem; border-left:4px solid #ffcc6e; color:#ffe6b0; font-weight:500; }
+        .btn-group { display:flex; gap:1rem; justify-content:space-between; margin-top:1.5rem; flex-wrap:wrap; }
+        .score-detail { background:rgba(0,0,0,0.4); border-radius:1.2rem; padding:1rem; margin:1rem 0; text-align:left; }
+        .score-level { font-weight:bold; padding:0.2rem 0.8rem; border-radius:2rem; display:inline-block; font-size:0.8rem; }
+        .level-advanced { background:#2c5a2c; color:#c8ffb0; }
+        .level-high-int { background:#4a6a3a; color:#e0ffc0; }
+        .level-low-int { background:#7a6a3a; color:#fff0b0; }
+        .level-basic { background:#8a4a3a; color:#ffd0b0; }
+        .score-bar { background:#2a2555; border-radius:1rem; height:8px; margin:0.5rem 0; overflow:hidden; }
+        .score-bar-fill { background:linear-gradient(90deg, #8eff6e, #c0ffa0); height:100%; width:0%; border-radius:1rem; transition:width 0.8s ease; }
+        @media (max-width:750px) { body { padding:1rem; } .glass-card { padding:1rem; } .academic-text { font-size:0.9rem; padding:1rem; } .section-title { font-size:1.2rem; } .mic-circle { width:70px; height:70px; font-size:1.8rem; } .timer-display { font-size:2rem; } }
+    </style>
+</head>
+<body>
+<div class="exam-container">
+    <div class="hero">
+        <h1><i class="fas fa-globe"></i> TOEFL iBT®</h1>
+    </div>
+    <div id="testSelectionScreen">
+        <div class="test-grid">
+            <div class="test-card" data-test="0"><div class="test-icon">??</div><h2>Test 1</h2><p style="color:#d0ffb5;">Urban Gardening • Digital Detox</p></div>
+            <div class="test-card" data-test="1"><div class="test-icon">??</div><h2>Test 2</h2><p style="color:#d0ffb5;">Podcasts • Emotional Intelligence</p></div>
+            <div class="test-card" data-test="2"><div class="test-icon">??</div><h2>Test 3</h2><p style="color:#d0ffb5;">Exercise • Slow Travel</p></div>
+            <div class="test-card" data-test="3"><div class="test-icon">??</div><h2>Test 4</h2><p style="color:#d0ffb5;">Digital Privacy • Imposter Syndrome</p></div>
+            <div class="test-card" data-test="4"><div class="test-icon">??</div><h2>Test 5</h2><p style="color:#d0ffb5;">Plant-Based Diets • Active Listening</p></div>
+        </div>
+        <div class="info-text">
+            <i class="fas fa-info-circle"></i> This practice test is created to closely replicate the experience of taking the TOEFL on the actual test day. You will encounter questions that mirror those on the real exam, receive a reliable score, and get a detailed report highlighting your strengths and areas for improvement.<br><br>
+            <i class="fas fa-bullseye"></i> By using this test, you can better understand the exam format and identify where to focus your preparation.
+        </div>
+    </div>
+    <div id="examArea" class="exam-area">
+        <div class="back-to-menu"><button id="backToMenuBtn" class="btn-outline"><i class="fas fa-arrow-left"></i> Back to Menu</button></div>
+        <div class="glass-card" id="examCore">
+            <div class="section-indicator"><div class="section-title" id="sectionTitle"></div><div class="progress-steps" id="stepProgress"></div></div>
+            <div id="dynamicContent"></div>
+            <div class="btn-group"><button id="prevBtn" class="btn-outline"><i class="fas fa-arrow-left"></i> Previous</button><button id="nextBtn"><i class="fas fa-check-circle"></i> Next / Submit</button></div>
+        </div>
+        <div id="scoreDisplay" class="score-panel" style="display:none;"></div>
+    </div>
+</div>
+
+<script>
+    // ====================== COMPLETE DATA (all 5 tests, full content, email before academic discussion) ======================
+    const TESTS = [
+        { // Test 1
+            name: "?? Test 1",
+            sections: [
+                { type: "reading_mcq", title: "Reading: The Benefits of Urban Gardening", data: { passage: `Urban gardening has become a popular movement in cities around the world. Residents transform empty lots, rooftops, and balconies into green spaces where they grow vegetables, herbs, and flowers. These gardens provide fresh, local produce and reduce the need for long-distance food transport, which lowers carbon emissions. Additionally, urban gardens help combat the "heat island" effect by cooling down neighborhoods. They also create habitats for pollinators like bees and butterflies. Community gardens bring neighbors together, fostering social connections and reducing loneliness. Children who participate in gardening learn about nutrition and where food comes from. However, challenges include soil contamination, limited space, and the need for ongoing maintenance. Despite these obstacles, many cities now offer grants and technical support to encourage urban agriculture. Studies have shown that people who garden regularly report lower stress levels and higher life satisfaction. As cities grow, integrating nature into urban design is becoming essential for public health and environmental sustainability.`,
+                    questions: [
+                        { text: "What is one environmental benefit of urban gardening mentioned?", options: ["It increases traffic", "It lowers carbon emissions by reducing food transport", "It creates more waste", "It uses more water"], correct: 1 },
+                        { text: "How do urban gardens affect neighborhood temperatures?", options: ["They raise temperatures", "They cool down neighborhoods", "They have no effect", "They cause heat waves"], correct: 1 },
+                        { text: "What kind of wildlife benefits from urban gardens?", options: ["Large predators", "Pollinators like bees and butterflies", "Invasive species", "Rodents only"], correct: 1 },
+                        { text: "What is a social benefit of community gardens?", options: ["Increased crime", "Fostering social connections", "Isolation", "Competition"], correct: 1 },
+                        { text: "What do children learn from gardening?", options: ["How to drive", "Nutrition and food origins", "Computer programming", "Fashion design"], correct: 1 },
+                        { text: "What is mentioned as a challenge of urban gardening?", options: ["Too much sunlight", "Soil contamination", "Excessive rainfall", "Abundant space"], correct: 1 },
+                        { text: "What kind of support do some cities provide?", options: ["Free cars", "Grants and technical support", "Vacation days", "Housing"], correct: 1 },
+                        { text: "What is the 'heat island' effect?", options: ["Cooler city centers", "Cities being warmer than surrounding areas", "Ocean breezes", "Mountain climates"], correct: 1 },
+                        { text: "What psychological benefit is linked to gardening?", options: ["Higher stress", "Lower stress and higher life satisfaction", "Boredom", "Loneliness"], correct: 1 },
+                        { text: "What does 'integrating nature into urban design' mean?", options: ["Removing all parks", "Adding green spaces to city planning", "Building more parking lots", "Cutting down trees"], correct: 1 }
+                    ] } },
+                { type: "reading_fill", title: "Reading: Fill in the Blanks", data: { fillText: { text: `Many people now prefer remote work because it offers flex___. They can avoid long comm___ and spend more time with fam___. However, some miss the social inter___ of an office. Companies are adopting hybrid mod___ to balance both.`,
+                        blanks: [{ placeholder: "flex___", answer: "ibility", missingCount: 6 },{ placeholder: "comm___", answer: "utes", missingCount: 4 },{ placeholder: "fam___", answer: "ily", missingCount: 3 },{ placeholder: "inter___", answer: "action", missingCount: 6 },{ placeholder: "mod___", answer: "els", missingCount: 3 }] } } },
+                { type: "listening_short", title: "Listening: Two Short Lectures", data: { lectures: [
+                        { script: "Professor: Electric vehicles, or EVs, are becoming more affordable. They produce zero tailpipe emissions, which helps improve air quality in cities. However, the electricity used to charge them may still come from fossil fuels. Battery production also has environmental costs. Despite these issues, EVs are generally cleaner than traditional cars over their lifetime.",
+                            questions: [
+                                { text: "What is a benefit of electric vehicles?", options: ["They are free", "Zero tailpipe emissions", "They never need charging", "They run on water"], correct: 1 },
+                                { text: "What is a concern about EV electricity?", options: ["It is too cheap", "It may come from fossil fuels", "It is not available", "It causes noise"], correct: 1 },
+                                { text: "What has an environmental cost?", options: ["Tires", "Battery production", "Windshields", "Seat belts"], correct: 1 },
+                                { text: "Overall, how do EVs compare to traditional cars?", options: ["Worse in every way", "Generally cleaner over their lifetime", "Exactly the same", "Much more polluting"], correct: 1 }
+                            ] },
+                        { script: "Lecturer: Fast fashion refers to cheap, quickly produced clothing that follows trends. The industry uses enormous amounts of water and creates textile waste. Many garments end up in landfills after only a few wears. Some companies now offer recycling programs or use sustainable materials like organic cotton.",
+                            questions: [
+                                { text: "What is fast fashion?", options: ["High-quality luxury clothes", "Cheap, trendy clothing produced quickly", "Handmade traditional garments", "Vintage clothing"], correct: 1 },
+                                { text: "What environmental problem does fast fashion cause?", options: ["Less water use", "Textile waste in landfills", "Cleaner air", "More forests"], correct: 1 },
+                                { text: "What are some companies doing to improve?", options: ["Making more waste", "Offering recycling programs", "Increasing prices only", "Closing factories"], correct: 1 },
+                                { text: "What material is mentioned as sustainable?", options: ["Polyester", "Organic cotton", "Nylon", "Plastic"], correct: 1 }
+                            ] }
+                    ] } },
+                { type: "listening_long", title: "Listening: Longer Lecture", data: { script: `Professor: Today I want to talk about the concept of "digital detox." This is when people voluntarily take a break from electronic devices, especially smartphones and social media. The idea has gained popularity as research shows that excessive screen time can lead to anxiety, sleep problems, and reduced attention spans. A digital detox can last from a few hours to several weeks. During this time, individuals might read physical books, spend time in nature, or engage in face-to-face conversations. Some studies have found that even a one-week break from social media significantly improves well-being and life satisfaction. However, critics argue that complete avoidance is unrealistic, and that teaching mindful usage is more effective. They suggest setting app timers, turning off notifications, and designating phone-free zones, like the dining table. The goal is not to reject technology but to regain control over how we use it. Many people report feeling less stressed and more present after a detox. Companies are also noticing the trend; some have introduced "digital well-being" features to help users monitor their habits. Ultimately, the key is balance. We should enjoy the benefits of connectivity without letting devices dominate our lives.`,
+                    questions: [
+                        { text: "What is a 'digital detox'?", options: ["Buying new gadgets", "Taking a break from electronic devices", "Upgrading software", "Using more apps"], correct: 1 },
+                        { text: "What problems are linked to excessive screen time?", options: ["Better sleep", "Anxiety and reduced attention", "Increased physical strength", "Happiness"], correct: 1 },
+                        { text: "How long can a digital detox last?", options: ["Only one hour", "From hours to weeks", "At least a year", "Exactly one day"], correct: 1 },
+                        { text: "What activity might someone do during a detox?", options: ["Scroll through Instagram", "Read a physical book", "Play video games", "Watch TV"], correct: 1 },
+                        { text: "What did studies find about a one-week social media break?", options: ["No change", "Improved well-being", "Worse mood", "Increased anxiety"], correct: 1 },
+                        { text: "What do critics suggest instead of complete avoidance?", options: ["More screen time", "Mindful usage and app timers", "Throwing away phones", "Using two phones"], correct: 1 },
+                        { text: "What have companies introduced in response?", options: ["More ads", "Digital well-being features", "Faster processors", "Larger screens"], correct: 1 }
+                    ] } },
+                { type: "speaking_task1", title: "Speaking Task 1: Independent", data: { prompt: "Describe a place in your hometown that you like to visit. Explain why you enjoy going there.", prepTime: 15, speakTime: 45 } },
+                { type: "speaking_task2", title: "Speaking Task 2: Integrated", data: { reading: "The university plans to convert the old library building into a student wellness center. The proposal includes adding meditation rooms, a yoga studio, and counseling offices.", listening: "Student: I think this is a great idea. The old library has been empty for two years. A wellness center would help so many students deal with stress. Plus, the location is central. I just hope they keep some quiet study spaces too.", prompt: "Explain the student's opinion and the reasons she gives.", prepTime: 30, speakTime: 60 } },
+                { type: "writing_sentence_assembly", title: "Writing: Sentence Assembly (Q&A)", data: { instructions: "Rearrange the given words to form a correct answer.", items: [
+                        { question: "What does she do every night?", words: ["she", "reads", "a", "book", "every", "night"] },
+                        { question: "Where did they go yesterday?", words: ["they", "went", "to", "the", "park", "yesterday"] },
+                        { question: "What should we eat more of?", words: ["we", "should", "eat", "more", "vegetables"] },
+                        { question: "How well does he play guitar?", words: ["he", "plays", "the", "guitar", "very", "well"] },
+                        { question: "When and where shall we meet?", words: ["let's", "meet", "at", "the", "cafe", "at", "three"] },
+                        { question: "What does your sister do?", words: ["my", "sister", "works", "as", "a", "teacher"] },
+                        { question: "How was the movie?", words: ["the", "movie", "was", "really", "exciting"] }
+                    ] } },
+                { type: "writing_email", title: "Writing: Email Response", data: { scenario: `You missed an important lecture in your Environmental Science class due to a family emergency. Your professor, Dr. Patterson, sent you the following email:`,
+                    emailBody: `Subject: Missed Lecture – Environmental Science 201\n\nDear Student,\n\nI noticed you were absent from yesterday's lecture on climate policy frameworks. This material will be covered on the midterm exam next month. Please let me know the reason for your absence and whether you need any materials to catch up. I also recommend getting notes from a classmate.\n\nBest regards,\nDr. Patterson\nProfessor of Environmental Science`,
+                    instructions: "Write a polite email response to Dr. Patterson. In your email: (1) apologize for your absence and briefly explain the reason, (2) express your commitment to catching up, (3) ask for any specific materials or resources she recommends, and (4) mention that you will contact a classmate for notes. Write approximately 120–180 words." } },
+                { type: "writing_academic_discussion", title: "Writing: Academic Discussion", data: { prompt: `Professor: This week we discussed the role of public libraries in the digital age. Some argue that libraries are outdated because most information is available online. Others believe that libraries remain essential community hubs that provide free access to books, computers, and programs for all ages. What is your opinion? Please write a response of at least 150 words, engaging with the points made by your classmates.`,
+                    comments: [
+                        { name: "Emily", text: "I strongly believe that libraries are still vital. Not everyone has internet access at home. Libraries offer free Wi-Fi, computers, and quiet study spaces. They also host storytimes for children, literacy classes for adults, and job search help. In my town, the library has a 3D printer and a seed library. These services build community and equalize opportunities. Without libraries, many people would be left behind. We should increase funding, not cut it.", agree: true },
+                        { name: "Carlos", text: "While I appreciate libraries, their traditional role is diminishing. Most books and research are now digital. E-books and online databases are accessible from home. The money spent on library buildings and staff could be redirected to digital literacy programs or expanding broadband access. A mobile app or a small community center could serve the same purpose at lower cost. We need to evolve, not preserve outdated institutions.", agree: false }
+                    ] } }
+            ]
+        },
+        { // Test 2
+            name: "?? Test 2",
+            sections: [
+                { type: "reading_mcq", title: "Reading: The Popularity of Podcasts", data: { passage: `Podcasts have exploded in popularity over the last decade. These audio programs cover virtually every topic, from true crime to science to comedy. One reason for their success is convenience: people can listen while commuting, exercising, or doing household chores. Unlike video, podcasts do not require visual attention. Many podcasts are free and supported by advertisements or listener donations. They allow for deep dives into subjects that traditional media might only cover briefly. For example, a history podcast might spend ten hours on a single event. This format creates a sense of intimacy between hosts and listeners. Some educators use podcasts as supplemental learning tools. However, the low barrier to entry means that quality varies widely. Anyone can start a podcast with minimal equipment. Despite this, the best podcasts offer well-researched content and professional production. The medium has also given a voice to underrepresented groups. Independent creators can reach global audiences without a major studio. As a result, podcasting has democratized audio storytelling. Future trends include interactive podcasts and AI-generated hosts. But for now, human-led shows remain the gold standard.`,
+                    questions: [
+                        { text: "Why are podcasts convenient?", options: ["They require watching a screen", "People can listen while doing other tasks", "They are very short", "They have no ads"], correct: 1 },
+                        { text: "How are many podcasts funded?", options: ["Government taxes", "Advertisements and listener donations", "Ticket sales", "Subscription only"], correct: 1 },
+                        { text: "What advantage do podcasts have over traditional media?", options: ["They cover topics in greater depth", "They are always shorter", "They have better video quality", "They are censored"], correct: 0 },
+                        { text: "What is a drawback of the low barrier to entry?", options: ["Too many regulations", "Quality varies widely", "High cost", "Limited topics"], correct: 1 },
+                        { text: "Who can start a podcast?", options: ["Only professionals", "Anyone with minimal equipment", "Only radio hosts", "Only celebrities"], correct: 1 },
+                        { text: "How have podcasts helped underrepresented groups?", options: ["By ignoring them", "By giving them a global voice", "By charging high fees", "By limiting topics"], correct: 1 },
+                        { text: "What is mentioned as a future trend?", options: ["Podcasts will disappear", "Interactive podcasts and AI hosts", "Only music podcasts", "No new trends"], correct: 1 },
+                        { text: "What does 'democratized' mean?", options: ["Made available only to politicians", "Made accessible to ordinary people", "Restricted to experts", "Privatized"], correct: 1 },
+                        { text: "What is the 'gold standard'?", options: ["AI-generated hosts", "Human-led shows", "Video podcasts", "Short episodes"], correct: 1 },
+                        { text: "What is an example podcast topic mentioned?", options: ["Weather forecasts", "True crime and science", "Stock prices", "Sports scores"], correct: 1 }
+                    ] } },
+                { type: "reading_fill", title: "Reading: Fill in the Blanks", data: { fillText: { text: `Learning a new language can be challeng___ but rewarding. It improves memory and problem-solv___ skills. Many apps offer free lessons and gamified pract___. Consistency is more important than intens___. Even ten minutes a day can make prog___.`,
+                        blanks: [{ placeholder: "challeng___", answer: "ing", missingCount: 3 },{ placeholder: "solv___", answer: "ing", missingCount: 3 },{ placeholder: "pract___", answer: "ice", missingCount: 3 },{ placeholder: "intens___", answer: "ity", missingCount: 4 },{ placeholder: "prog___", answer: "ress", missingCount: 3 }] } } },
+                { type: "listening_short", title: "Listening: Short Lectures", data: { lectures: [
+                        { script: "Lecturer: Houseplants have become very trendy, especially among young people. They improve indoor air quality by absorbing carbon dioxide and releasing oxygen. Some plants, like snake plants, are easy to care for and tolerate low light. Caring for plants can also reduce stress.",
+                            questions: [
+                                { text: "How do houseplants improve air quality?", options: ["They produce CO2", "They absorb CO2 and release oxygen", "They remove dust only", "They increase humidity"], correct: 1 },
+                                { text: "What is an easy plant mentioned?", options: ["Orchid", "Snake plant", "Fern", "Cactus"], correct: 1 },
+                                { text: "What psychological benefit is mentioned?", options: ["More anxiety", "Reduced stress", "Loneliness", "Boredom"], correct: 1 },
+                                { text: "What does 'tolerate low light' mean?", options: ["Need bright sun", "Can survive with little light", "Die in darkness", "Require artificial light"], correct: 1 }
+                            ] },
+                        { script: "Professor: Minimalism is a lifestyle choice that focuses on owning fewer possessions. Minimalists believe that clutter creates stress and that buying less leads to more freedom. They often sell or donate items they do not truly need. Some adopt minimalism to save money and reduce their environmental footprint.",
+                            questions: [
+                                { text: "What is minimalism?", options: ["Buying as much as possible", "Owning fewer possessions", "Collecting rare items", "Hoarding"], correct: 1 },
+                                { text: "What do minimalists believe about clutter?", options: ["It is relaxing", "It creates stress", "It is necessary", "It saves money"], correct: 1 },
+                                { text: "What do minimalists do with extra items?", options: ["Throw them away", "Sell or donate them", "Hide them", "Rent storage"], correct: 1 },
+                                { text: "What is a motivation for minimalism?", options: ["To spend more", "To save money and reduce environmental impact", "To compete with neighbors", "To fill a large house"], correct: 1 }
+                            ] }
+                    ] } },
+                { type: "listening_long", title: "Listening: Longer Lecture", data: { script: `Lecturer: Let's talk about the concept of 'emotional intelligence,' or EQ. Unlike IQ, which measures cognitive ability, EQ refers to the ability to recognize, understand, and manage our own emotions and the emotions of others. Psychologists agree that EQ is a strong predictor of success in relationships and careers. People with high EQ are good at active listening, empathy, and conflict resolution. They tend to remain calm under pressure and recover quickly from setbacks. The good news is that EQ can be developed through practice. Simple strategies include naming your emotions, practicing gratitude, and taking a pause before reacting. In the workplace, high EQ leaders create more supportive environments and have lower employee turnover. Schools are now incorporating social-emotional learning to help children build these skills. Research shows that EQ training reduces bullying and improves academic outcomes. However, critics argue that EQ is difficult to measure accurately. Self-report questionnaires can be biased. Despite this, most experts agree that emotional skills are essential for well-being. As automation replaces routine tasks, uniquely human skills like empathy become more valuable.`,
+                    questions: [
+                        { text: "What does EQ stand for?", options: ["Intelligence quotient", "Emotional intelligence", "Education quality", "Equal quantity"], correct: 1 },
+                        { text: "What is a characteristic of high EQ?", options: ["Poor listening", "Good conflict resolution", "Frequent anger", "Ignoring others"], correct: 1 },
+                        { text: "Can EQ be developed?", options: ["No, it is fixed", "Yes, through practice", "Only in childhood", "Only through medication"], correct: 1 },
+                        { text: "What strategy is mentioned?", options: ["Naming your emotions", "Suppressing feelings", "Blaming others", "Avoiding people"], correct: 0 },
+                        { text: "What do high EQ leaders create?", options: ["Toxic environments", "Supportive environments", "Competitive chaos", "Isolation"], correct: 1 },
+                        { text: "What is a criticism of EQ measurement?", options: ["It is too easy", "Self-report can be biased", "It is always accurate", "It is expensive"], correct: 1 },
+                        { text: "Why is EQ becoming more valuable?", options: ["Automation replaces routine tasks", "Machines have high EQ", "EQ is easy to fake", "It is required by law"], correct: 0 }
+                    ] } },
+                { type: "speaking_task1", title: "Speaking Task 1: Independent", data: { prompt: "Talk about a skill you would like to learn in the future. Why is this skill important to you?", prepTime: 15, speakTime: 45 } },
+                { type: "speaking_task2", title: "Speaking Task 2: Integrated", data: { reading: "The city council proposes building a new public park on an abandoned factory site.", listening: "Resident: I'm worried about the cost. The site needs expensive environmental cleanup. The city's budget is already stretched. I'd rather see the money go toward improving our schools. A park is nice, but not a priority.", prompt: "Explain the resident's concerns and the reasons given.", prepTime: 30, speakTime: 60 } },
+                { type: "writing_sentence_assembly", title: "Writing: Sentence Assembly (Q&A)", data: { items: [
+                        { question: "What type of food do you love to cook?", words: ["i", "love", "to", "cook", "italian", "food"] },
+                        { question: "What should you do before leaving?", words: ["please", "turn", "off", "the", "lights"] },
+                        { question: "Have they finished homework?", words: ["they", "have", "already", "finished", "their", "homework"] },
+                        { question: "How many languages does she speak?", words: ["she", "speaks", "three", "languages", "fluently"] },
+                        { question: "What are your plans tonight?", words: ["we", "are", "going", "to", "the", "cinema", "tonight"] },
+                        { question: "Why did he get wet?", words: ["he", "forgot", "to", "bring", "his", "umbrella"] },
+                        { question: "Can you assist with this bag?", words: ["could", "you", "help", "me", "carry", "this", "bag"] }
+                    ] } },
+                { type: "writing_email", title: "Writing: Email Response", data: { scenario: `You recently applied for a summer internship at GreenTech Solutions. The HR manager, Ms. Rivera, sent you this email:`,
+                    emailBody: `Subject: Internship Application – Interview Invitation\n\nDear Applicant,\n\nThank you for your interest in the summer internship position at GreenTech Solutions. We were impressed by your application and would like to invite you for an interview. Please let us know your availability next week, Monday through Friday, between 9 AM and 5 PM. The interview will last approximately 45 minutes and can be conducted via video call or in person at our downtown office.\n\nWe look forward to hearing from you.\n\nSincerely,\nMs. Elena Rivera\nHR Manager, GreenTech Solutions`,
+                    instructions: "Write a professional email response to Ms. Rivera. In your email: (1) thank her for the interview invitation, (2) state your preferred date and time for the interview, (3) indicate whether you prefer a video call or in-person meeting, and (4) ask one relevant question about the interview process. Write approximately 120–180 words." } },
+                { type: "writing_academic_discussion", title: "Writing: Academic Discussion", data: { prompt: `Professor: We have been discussing the impact of social media on mental health. Some argue that social media companies should be held legally responsible for the harm they cause, such as anxiety and depression among teens. Others believe that individuals and parents should take more responsibility for managing screen time and online interactions. What is your position? Please write a response of at least 150 words, engaging with the points made by your classmates.`,
+                    comments: [
+                        { name: "Sophia", text: "Social media platforms are designed to be addictive. They use algorithms that maximize engagement, often by showing sensational or negative content. This is not accidental; it is a business model. Studies have linked heavy social media use to increased rates of depression, especially in teenage girls. Since companies profit from this, they should be liable. We need laws similar to those for tobacco or alcohol, with warning labels and age restrictions. Self-regulation has failed. Government intervention is necessary to protect public health.", agree: true },
+                        { name: "Liam", text: "While I agree that social media can be harmful, banning or suing companies is not the answer. Parents should monitor their children's usage and set limits. Schools should teach digital literacy. Individuals can choose to unfollow toxic accounts and take breaks. Personal responsibility is key. If we blame companies for everything, we lose our own agency. Moreover, social media also provides support communities for people with rare illnesses or mental health struggles. The solution is education and empowerment, not litigation.", agree: false }
+                    ] } }
+            ]
+        },
+        { // Test 3
+            name: "?? Test 3",
+            sections: [
+                { type: "reading_mcq", title: "Reading: The Benefits of Regular Exercise", data: { passage: `Regular physical activity is one of the most effective ways to improve overall health. It strengthens the heart, lowers blood pressure, and helps control weight. Exercise also releases endorphins, which are natural mood lifters. Even moderate activities like brisk walking or cycling can reduce the risk of chronic diseases such as type 2 diabetes and certain cancers. Health experts recommend at least 150 minutes of moderate exercise per week. This can be broken into 30-minute sessions, five days a week. Strength training twice a week is also beneficial for bone health and metabolism. Beyond physical benefits, exercise improves sleep quality and cognitive function. Studies show that active people have better memory and concentration. Additionally, group activities like team sports provide social interaction, which reduces loneliness. However, many people cite lack of time as a barrier. Simple solutions include taking the stairs instead of the elevator, walking during phone calls, or doing short home workouts. Consistency is more important than intensity. Starting with small, achievable goals leads to lasting habits. Public health campaigns encourage communities to build more parks and bike lanes to make exercise accessible to everyone. In summary, moving your body daily is a powerful investment in your long-term well-being.`,
+                    questions: [
+                        { text: "What chemical is released during exercise that improves mood?", options: ["Cortisol", "Endorphins", "Adrenaline", "Insulin"], correct: 1 },
+                        { text: "How many minutes of moderate exercise are recommended per week?", options: ["60", "150", "300", "30"], correct: 1 },
+                        { text: "What is an example of moderate exercise?", options: ["Sleeping", "Brisk walking", "Running a marathon", "Weightlifting heavy"], correct: 1 },
+                        { text: "What chronic disease risk is reduced by exercise?", options: ["Common cold", "Type 2 diabetes", "Broken bones", "Allergies"], correct: 1 },
+                        { text: "What is a benefit of strength training?", options: ["Weaker bones", "Better bone health and metabolism", "Weight gain", "Less energy"], correct: 1 },
+                        { text: "How does exercise affect sleep?", options: ["Worsens sleep", "Improves sleep quality", "No effect", "Causes nightmares"], correct: 1 },
+                        { text: "What is a common barrier to exercise?", options: ["Too much free time", "Lack of time", "Too many gyms", "High motivation"], correct: 1 },
+                        { text: "What simple solution is mentioned?", options: ["Taking the stairs", "Driving everywhere", "Watching TV", "Eating more"], correct: 0 },
+                        { text: "What is more important than intensity?", options: ["Duration", "Consistency", "Location", "Equipment"], correct: 1 },
+                        { text: "What do public health campaigns encourage?", options: ["More parking lots", "More parks and bike lanes", "More fast food", "More highways"], correct: 1 }
+                    ] } },
+                { type: "reading_fill", title: "Reading: Fill in the Blanks", data: { fillText: { text: `Meditation has been practiced for thous___ of years. It involves focusing the mind and reducing stre___. Regular meditation can lower blood pres___ and improve concentr___. Even five minutes a day can make a diffe___.`,
+                        blanks: [{ placeholder: "thous___", answer: "ands", missingCount: 4 },{ placeholder: "stre___", answer: "ss", missingCount: 2 },{ placeholder: "pres___", answer: "sure", missingCount: 4 },{ placeholder: "concentr___", answer: "ation", missingCount: 6 },{ placeholder: "diffe___", answer: "rence", missingCount: 5 }] } } },
+                { type: "listening_short", title: "Listening: Short Lectures", data: { lectures: [
+                        { script: "Professor: Meal prepping means cooking several meals in advance, usually for the week ahead. It saves time on busy days and can reduce food waste. It also helps people eat healthier because they plan their portions. Many people enjoy it as a Sunday ritual.",
+                            questions: [
+                                { text: "What is meal prepping?", options: ["Eating out daily", "Cooking meals in advance", "Skipping meals", "Ordering takeout"], correct: 1 },
+                                { text: "What is a benefit of meal prepping?", options: ["More food waste", "Saves time and reduces waste", "Unhealthy eating", "More stress"], correct: 1 },
+                                { text: "When do many people meal prep?", options: ["Monday morning", "Sunday", "Friday night", "Wednesday"], correct: 1 },
+                                { text: "What does 'portions' mean?", options: ["Ingredients", "Amounts of food", "Recipes", "Utensils"], correct: 1 }
+                            ] },
+                        { script: "Lecturer: Bicycling is an excellent form of transportation in cities. It produces no emissions, reduces traffic congestion, and improves fitness. Many cities have added bike lanes and bike-sharing programs. However, safety remains a concern, especially where bike infrastructure is lacking.",
+                            questions: [
+                                { text: "What is an environmental benefit of cycling?", options: ["No emissions", "Uses gasoline", "Creates noise", "Needs parking"], correct: 0 },
+                                { text: "What have many cities added?", options: ["More highways", "Bike lanes and sharing programs", "Toll roads", "Parking garages"], correct: 1 },
+                                { text: "What is a concern?", options: ["Too many bikes", "Safety where infrastructure is lacking", "High cost", "Slow speed"], correct: 1 },
+                                { text: "What does 'congestion' mean?", options: ["Free flow", "Traffic jams", "Empty roads", "Fast travel"], correct: 1 }
+                            ] }
+                    ] } },
+                { type: "listening_long", title: "Listening: Longer Lecture", data: { script: `Professor: Today we will explore the concept of 'slow travel.' Unlike typical tourism where people rush to see many sights in a short time, slow travel emphasizes immersing oneself in a destination. Travelers might stay in one place for a week or more, rent an apartment, shop at local markets, and learn a few phrases of the language. The philosophy originated from the slow food movement, which opposes fast food and industrial agriculture. Slow travel reduces carbon footprint because it involves fewer flights and more trains, buses, or even walking. It also benefits local economies because money goes to small businesses rather than large hotel chains. Many slow travelers report feeling less stressed and more connected to the places they visit. They avoid the 'checklist' mentality and instead seek authentic experiences. However, slow travel requires more time and planning, which many working people lack. Some critics say it is a luxury for the wealthy. Yet advocates argue that even a weekend trip can be done slowly by focusing on one neighborhood instead of running around. As awareness of climate change grows, slow travel is gaining popularity. It aligns with values of sustainability and mindfulness. So next time you plan a vacation, consider staying longer in one place. You might discover hidden gems that guidebooks miss.`,
+                    questions: [
+                        { text: "What is slow travel?", options: ["Visiting many countries quickly", "Immersing in one destination for longer", "Taking a cruise", "Flying everywhere"], correct: 1 },
+                        { text: "What movement did slow travel originate from?", options: ["Fast food", "Slow food", "Industrial revolution", "Digital nomad"], correct: 1 },
+                        { text: "How does slow travel reduce carbon footprint?", options: ["More flights", "Fewer flights and more trains/buses", "More driving", "No travel"], correct: 1 },
+                        { text: "Who benefits economically from slow travel?", options: ["Large hotel chains", "Local small businesses", "Airlines", "Fast food chains"], correct: 1 },
+                        { text: "What is a reported benefit for travelers?", options: ["More stress", "Feeling less stressed and more connected", "Boredom", "Expensive meals"], correct: 1 },
+                        { text: "What is a criticism of slow travel?", options: ["It is too fast", "It requires more time and may be a luxury", "It is dangerous", "It harms the environment"], correct: 1 },
+                        { text: "What does 'hidden gems' mean?", options: ["Expensive hotels", "Lesser-known wonderful places", "Tourist traps", "Airports"], correct: 1 }
+                    ] } },
+                { type: "speaking_task1", title: "Speaking Task 1: Independent", data: { prompt: "Describe a technique you use to relax after a stressful day. Explain why it works for you.", prepTime: 15, speakTime: 45 } },
+                { type: "speaking_task2", title: "Speaking Task 2: Integrated", data: { reading: "A new campus policy requires all first-year students to take a financial literacy workshop.", listening: "Student: I think it's a smart idea, but it shouldn't be mandatory. Many students already know basic finance. Also, it takes up a Saturday. Maybe offer it as an optional online course.", prompt: "Explain the student's opinion and the reasons.", prepTime: 30, speakTime: 60 } },
+                { type: "writing_sentence_assembly", title: "Writing: Sentence Assembly (Q&A)", data: { items: [
+                        { question: "Where does the sun rise?", words: ["the", "sun", "rises", "in", "the", "east"] },
+                        { question: "What did she purchase yesterday?", words: ["she", "bought", "a", "new", "laptop", "yesterday"] },
+                        { question: "What should we do with plastic bottles?", words: ["we", "should", "recycle", "plastic", "bottles"] },
+                        { question: "When does he go running?", words: ["he", "runs", "every", "morning", "before", "breakfast"] },
+                        { question: "What are they watching right now?", words: ["they", "are", "watching", "a", "documentary", "now"] },
+                        { question: "What should you send me later?", words: ["please", "send", "me", "an", "email", "later"] },
+                        { question: "What does your father do?", words: ["my", "father", "works", "as", "an", "engineer"] }
+                    ] } },
+                { type: "writing_email", title: "Writing: Email Response", data: { scenario: `You are a member of a student club organizing a charity event. The venue manager, Mr. Thompson, sent you this email:`,
+                    emailBody: `Subject: Charity Event – Room Confirmation Needed\n\nDear Event Organizer,\n\nThank you for your interest in booking our community hall for your charity fundraiser on Saturday, March 15th. We have availability from 2 PM to 8 PM. The rental fee is $200, which includes tables, chairs, and basic sound equipment. However, we need confirmation and a 50% deposit by this Friday to secure the reservation. Please let us know if you would like to proceed and if you have any special requirements.\n\nKind regards,\nMr. Robert Thompson\nCommunity Hall Manager`,
+                    instructions: "Write a professional email response to Mr. Thompson. In your email: (1) confirm that you want to proceed with the booking, (2) mention that you will arrange the deposit by Friday, (3) ask about any additional equipment available (such as a projector), and (4) inquire about parking arrangements for guests. Write approximately 120–180 words." } },
+                { type: "writing_academic_discussion", title: "Writing: Academic Discussion", data: { prompt: `Professor: Some people argue that college education should be free for all students, funded by taxes. Others believe that students should pay tuition because they personally benefit from higher future earnings. What is your position? Please write a thoughtful response engaging with the comments below.`,
+                    comments: [
+                        { name: "Maya", text: "Free college would reduce student debt, which is a huge burden in many countries. It would also make higher education accessible to low-income students who might otherwise never attend. Countries like Germany and Norway have free tuition and strong economies. Education is a public good, like roads or libraries. When more people are educated, society as a whole benefits through higher tax revenues and lower crime rates. Therefore, we should invest public money in free college.", agree: true },
+                        { name: "James", text: "Nothing is truly free. Taxpayers would foot the bill, including many who never attend college. Students who graduate earn significantly more over their lifetimes, so it is fair for them to pay. Also, free college might lead to overcrowded classes and reduced quality. A better system is income-based repayment or need-based scholarships. This targets help to those who need it without making everyone pay.", agree: false }
+                    ] } }
+            ]
+        },
+        { // Test 4
+            name: "?? Test 4",
+            sections: [
+                { type: "reading_mcq", title: "Reading: Digital Privacy in the Modern Age", data: { passage: `Digital privacy has become a major concern as more aspects of our lives move online. Every time we use a search engine, social media, or a shopping app, we leave behind data. Companies collect this information to target advertisements, but also to build detailed profiles of our habits, locations, and preferences. Data breaches have exposed millions of users' personal information, leading to identity theft. Governments also engage in surveillance, sometimes without warrants. Privacy advocates argue that individuals should have control over their own data. Laws like the GDPR in Europe give users the right to access, correct, and delete their data. However, enforcement remains inconsistent. Simple steps to protect privacy include using strong passwords, enabling two-factor authentication, and being careful about what you share online. Virtual private networks (VPNs) can hide your IP address. Despite these tools, many people feel powerless. Tech companies often bury privacy settings in complicated menus. There is a trade-off between convenience and privacy: the more personalized a service is, the more data it needs. Some experts call for a 'privacy by design' approach, where data protection is built into products from the start. As artificial intelligence advances, the ability to infer sensitive information from seemingly harmless data increases. The future of digital privacy will depend on both technological solutions and stronger regulations. Ultimately, we must balance innovation with the fundamental right to privacy.`,
+                    questions: [
+                        { text: "What is a major concern mentioned?", options: ["Fast internet", "Digital privacy", "Cheap devices", "Battery life"], correct: 1 },
+                        { text: "What do companies do with collected data?", options: ["Ignore it", "Target advertisements and build profiles", "Delete it immediately", "Share it for free"], correct: 1 },
+                        { text: "What is a risk of data breaches?", options: ["Better security", "Identity theft", "Free products", "Lower prices"], correct: 1 },
+                        { text: "What law gives users control over their data in Europe?", options: ["CCPA", "GDPR", "HIPAA", "COPPA"], correct: 1 },
+                        { text: "What is a simple privacy protection step?", options: ["Using weak passwords", "Two-factor authentication", "Sharing your location publicly", "Disabling all security"], correct: 1 },
+                        { text: "What does a VPN do?", options: ["Increases internet speed", "Hides your IP address", "Tracks your browsing", "Shows ads"], correct: 1 },
+                        { text: "What is the trade-off mentioned?", options: ["Price and quality", "Convenience and privacy", "Speed and safety", "Size and weight"], correct: 1 },
+                        { text: "What is 'privacy by design'?", options: ["Adding privacy after product launch", "Building data protection into products from the start", "Ignoring privacy", "Using only passwords"], correct: 1 },
+                        { text: "What can AI do with sensitive information?", options: ["Protect it perfectly", "Infer from seemingly harmless data", "Delete all data", "Ignore it"], correct: 1 },
+                        { text: "What must be balanced according to the passage?", options: ["Speed and cost", "Innovation and privacy rights", "Size and weight", "Color and design"], correct: 1 }
+                    ] } },
+                { type: "reading_fill", title: "Reading: Fill in the Blanks", data: { fillText: { text: `Volunteering at a local shelter can be a rewarding exper___. It allows you to give back to the commun___. You can help feed the hungry or walk dogs. Many volunteers feel a sense of purp___. It also looks good on a rés___.`,
+                        blanks: [{ placeholder: "exper___", answer: "ience", missingCount: 5 },{ placeholder: "commun___", answer: "ity", missingCount: 4 },{ placeholder: "purp___", answer: "ose", missingCount: 3 },{ placeholder: "rés___", answer: "umé", missingCount: 3 }] } } },
+                { type: "listening_short", title: "Listening: Short Lectures", data: { lectures: [
+                        { script: "Professor: Composting is a natural process that turns food scraps and yard waste into nutrient-rich soil. It reduces the amount of garbage sent to landfills, where organic waste produces methane, a potent greenhouse gas. Home composting is easy: you need a bin, brown materials (like dry leaves), and green materials (like vegetable peels).",
+                            questions: [
+                                { text: "What does composting produce?", options: ["Plastic", "Nutrient-rich soil", "Methane directly", "Water"], correct: 1 },
+                                { text: "What gas is reduced by composting?", options: ["Oxygen", "Methane from landfills", "Nitrogen", "Hydrogen"], correct: 1 },
+                                { text: "What is an example of a 'brown material'?", options: ["Vegetable peels", "Dry leaves", "Coffee grounds", "Fruit scraps"], correct: 1 },
+                                { text: "What is an example of a 'green material'?", options: ["Cardboard", "Vegetable peels", "Newspaper", "Twigs"], correct: 1 }
+                            ] },
+                        { script: "Lecturer: Public transit systems like subways and buses reduce the number of cars on the road. This lowers air pollution and traffic jams. Many cities offer discounted fares for students and seniors. However, funding cuts can lead to reduced service, which hurts low-income riders who depend on transit.",
+                            questions: [
+                                { text: "What is a benefit of public transit?", options: ["More traffic", "Lower air pollution", "More parking needed", "Higher emissions"], correct: 1 },
+                                { text: "Who often gets discounted fares?", options: ["Tourists", "Students and seniors", "Business owners", "Drivers"], correct: 1 },
+                                { text: "What happens when funding is cut?", options: ["Better service", "Reduced service", "More routes", "Lower prices"], correct: 1 },
+                                { text: "Who is most hurt by service cuts?", options: ["Car owners", "Low-income riders", "Bicyclists", "Pedestrians"], correct: 1 }
+                            ] }
+                    ] } },
+                { type: "listening_long", title: "Listening: Longer Lecture", data: { script: `Lecturer: Imposter syndrome is a psychological pattern where individuals doubt their accomplishments and fear being exposed as a 'fraud,' despite evidence of their competence. It is common among high-achievers, students, and people starting new careers. Symptoms include attributing success to luck, feeling like a fake, and overworking to hide perceived inadequacies. Imposter syndrome affects both men and women, though research suggests it may be more prevalent among women and minority groups due to societal stereotypes. The good news is that there are strategies to overcome it. First, talk about your feelings with trusted mentors or peers; you will likely discover others feel the same. Second, keep a file of positive feedback and accomplishments to review when doubts arise. Third, reframe mistakes as learning opportunities rather than proof of incompetence. Fourth, accept that perfection is impossible; everyone has gaps in knowledge. Finally, find a coach or therapist if imposter feelings interfere with your life. Organizations can help by creating a culture where admitting uncertainty is safe and by providing structured mentorship. Remember, feeling like an imposter often means you are pushing yourself outside your comfort zone, which is where growth happens. You deserve your success.`,
+                    questions: [
+                        { text: "What is imposter syndrome?", options: ["Overconfidence", "Doubt and fear of being exposed as a fraud", "Lack of ambition", "Constant happiness"], correct: 1 },
+                        { text: "What is a symptom mentioned?", options: ["Attributing success to luck", "Celebrating achievements", "Feeling fully competent", "Relaxation"], correct: 0 },
+                        { text: "Who is commonly affected?", options: ["Only low achievers", "High-achievers and students", "Only children", "Only retirees"], correct: 1 },
+                        { text: "What is a strategy to overcome it?", options: ["Ignore feedback", "Talk about feelings with trusted people", "Work in isolation", "Avoid challenges"], correct: 1 },
+                        { text: "What should you keep a file of?", options: ["Mistakes", "Positive feedback and accomplishments", "Criticism", "Complaints"], correct: 1 },
+                        { text: "How should you view mistakes?", options: ["As proof of incompetence", "As learning opportunities", "As disasters", "As permanent failures"], correct: 1 },
+                        { text: "What does feeling like an imposter often indicate?", options: ["You are not trying", "You are pushing yourself outside your comfort zone", "You should quit", "You are overqualified"], correct: 1 }
+                    ] } },
+                { type: "speaking_task1", title: "Speaking Task 1: Independent", data: { prompt: "Describe a time when you helped someone. What did you do and how did it make you feel?", prepTime: 15, speakTime: 45 } },
+                { type: "speaking_task2", title: "Speaking Task 2: Integrated", data: { reading: "The university dining hall plans to go completely meatless on Mondays, calling it 'Green Monday.'", listening: "Student: I support the environmental goal, but removing all meat options feels forced. Some students, especially athletes, rely on high-protein meals. Why not just add more plant-based options alongside meat? That gives everyone a choice.", prompt: "Explain the student's opinion and the reasons given.", prepTime: 30, speakTime: 60 } },
+                { type: "writing_sentence_assembly", title: "Writing: Sentence Assembly (Q&A)", data: { items: [
+                        { question: "What do they enjoy doing together?", words: ["they", "enjoy", "playing", "board", "games", "together"] },
+                        { question: "What did she write for her friend?", words: ["she", "wrote", "a", "poem", "for", "her", "friend"] },
+                        { question: "What do the plants need daily?", words: ["we", "need", "to", "water", "the", "plants", "daily"] },
+                        { question: "Who did he buy flowers for?", words: ["he", "bought", "flowers", "for", "his", "mother"] },
+                        { question: "Where are the children playing?", words: ["the", "children", "are", "playing", "in", "the", "garden"] },
+                        { question: "Which direction at the traffic light?", words: ["please", "turn", "left", "at", "the", "traffic", "light"] },
+                        { question: "Where does your cousin live?", words: ["my", "cousin", "lives", "in", "a", "small", "town"] }
+                    ] } },
+                { type: "writing_email", title: "Writing: Email Response", data: { scenario: `You borrowed a textbook from a classmate, Jessica, but accidentally damaged it when your water bottle leaked in your bag. Jessica sent you this message:`,
+                    emailBody: `Subject: My Chemistry Textbook\n\nHey,\n\nI hope you're doing well. I was wondering if you're finished with my Chemistry textbook that I lent you last month. I have a big exam coming up in two weeks and I really need it back to study. Let me know when I can pick it up.\n\nThanks,\nJessica`,
+                    instructions: "Write a sincere email response to Jessica. In your email: (1) apologize for the damage and explain what happened, (2) offer to replace the book or compensate her for it, (3) suggest a specific timeline for resolving the situation, and (4) express your appreciation for her lending you the book. Write approximately 120–180 words." } },
+                { type: "writing_academic_discussion", title: "Writing: Academic Discussion", data: { prompt: `Professor: Some people believe that governments should invest more in space exploration, even though there are many problems on Earth like poverty and climate change. Others argue that we should solve Earth's problems first before spending money on space. What is your opinion?`,
+                    comments: [
+                        { name: "Aisha", text: "Space exploration has led to many spin-off technologies that benefit life on Earth, such as satellite communications, weather forecasting, and medical imaging. The inspiration from space also encourages young people to study science and engineering. Moreover, exploring asteroids could provide rare minerals, and colonizing other planets might ensure humanity's survival. We can do both: address Earth's problems and explore space. The budget for space is tiny compared to military spending. We should increase funding, not cut it.", agree: true },
+                        { name: "David", text: "I disagree. Millions of people lack clean water, food, and basic healthcare. The money spent on a single rocket launch could build hundreds of schools or wells. While space research has benefits, the immediate needs of our planet are more urgent. We have a moral obligation to help the suffering first. Once we have solved poverty and climate change, then we can look to the stars. Prioritization is key.", agree: false }
+                    ] } }
+            ]
+        },
+        { // Test 5
+            name: "?? Test 5",
+            sections: [
+                { type: "reading_mcq", title: "Reading: The Rise of Plant-Based Diets", data: { passage: `Plant-based diets have gained tremendous popularity in recent years. More people are choosing to reduce or eliminate meat and dairy for health, environmental, or ethical reasons. Studies show that plant-based eaters often have lower risks of heart disease, high blood pressure, and certain cancers. Environmentally, animal agriculture is a major contributor to greenhouse gas emissions, deforestation, and water use. Shifting to plant-based proteins like beans, lentils, and tofu can significantly reduce an individual's carbon footprint. The food industry has responded with a wave of plant-based products, including burgers that taste like meat. However, critics note that some processed plant-based foods are high in salt and fat. A whole-foods plant-based diet, emphasizing vegetables, fruits, whole grains, and nuts, is generally healthier. Many restaurants now offer vegan options. Despite the growth, challenges remain: cultural traditions, taste preferences, and affordability can be barriers. Education and cooking skills also play a role. Some governments have updated dietary guidelines to recommend more plant-based meals. The trend is not all-or-nothing; even reducing meat consumption a few days a week, known as 'Meatless Mondays,' can make a difference. As the population grows, sustainable food systems will be essential. Plant-based diets are likely to become the new normal for many.`,
+                    questions: [
+                        { text: "What is a health benefit of plant-based diets?", options: ["Higher risk of heart disease", "Lower risk of heart disease", "Increased cholesterol", "Weight gain"], correct: 1 },
+                        { text: "What environmental problem is animal agriculture linked to?", options: ["Clean air", "Greenhouse gas emissions", "Less water use", "More forests"], correct: 1 },
+                        { text: "What is an example of a plant-based protein?", options: ["Beef", "Lentils", "Chicken", "Cheese"], correct: 1 },
+                        { text: "What is a criticism of some processed plant-based foods?", options: ["They are too healthy", "High in salt and fat", "They are expensive only", "They taste bad"], correct: 1 },
+                        { text: "What is a whole-foods plant-based diet rich in?", options: ["Processed snacks", "Vegetables and whole grains", "Fast food", "Sugary drinks"], correct: 1 },
+                        { text: "What is a barrier to plant-based eating?", options: ["Too many options", "Cultural traditions and taste preferences", "Low cost", "Wide availability"], correct: 1 },
+                        { text: "What is 'Meatless Mondays'?", options: ["Eating only meat on Mondays", "Reducing meat one day a week", "A type of burger", "A diet pill"], correct: 1 },
+                        { text: "What have some governments updated?", options: ["Tax laws", "Dietary guidelines", "Speed limits", "School hours"], correct: 1 },
+                        { text: "What does 'carbon footprint' refer to?", options: ["Shoe size", "Amount of greenhouse gases emitted", "Electricity bill", "Water usage"], correct: 1 },
+                        { text: "What is likely to become the new normal?", options: ["All-meat diets", "Plant-based diets for many", "Only fast food", "No food"], correct: 1 }
+                    ] } },
+                { type: "reading_fill", title: "Reading: Fill in the Blanks", data: { fillText: { text: `Learning to manage money is an essential life ski___. Budgeting helps you track income and expen___. Saving a small amount each month can build an emergen___ fund. Avoiding unnecessary debt is also impor___.`,
+                        blanks: [{ placeholder: "ski___", answer: "ll", missingCount: 2 },{ placeholder: "expen___", answer: "ses", missingCount: 4 },{ placeholder: "emergen___", answer: "cy", missingCount: 3 },{ placeholder: "impor___", answer: "tant", missingCount: 4 }] } } },
+                { type: "listening_short", title: "Listening: Short Lectures", data: { lectures: [
+                        { script: "Professor: Financial literacy includes understanding interest rates, credit scores, and investments. A good credit score can help you get lower interest rates on loans and mortgages. Paying bills on time and keeping credit card balances low improves your score. Many schools now offer personal finance classes.",
+                            questions: [
+                                { text: "What is financial literacy?", options: ["Knowing how to spend all money", "Understanding interest, credit, and investments", "Only saving money", "Ignoring bills"], correct: 1 },
+                                { text: "What does a good credit score help with?", options: ["Higher interest rates", "Lower interest rates on loans", "More debt", "Worse terms"], correct: 1 },
+                                { text: "What improves your credit score?", options: ["Late payments", "Paying bills on time and low balances", "Maxing out credit cards", "Ignoring credit"], correct: 1 },
+                                { text: "What do many schools offer now?", options: ["Gym classes only", "Personal finance classes", "Art only", "Music only"], correct: 1 }
+                            ] },
+                        { script: "Lecturer: Home gardening is making a comeback. People grow their own vegetables to save money and ensure freshness. Even a small balcony can host potted tomatoes or herbs. Gardening is also a form of light exercise and stress relief.",
+                            questions: [
+                                { text: "Why do people grow their own vegetables?", options: ["To waste money", "To save money and ensure freshness", "To create more work", "To buy more from stores"], correct: 1 },
+                                { text: "What can be grown on a balcony?", options: ["Large trees", "Potted tomatoes or herbs", "Only flowers", "Grass"], correct: 1 },
+                                { text: "What is a benefit besides food?", options: ["Heavy labor", "Light exercise and stress relief", "No benefit", "More pollution"], correct: 1 },
+                                { text: "What does 'ensure freshness' mean?", options: ["Make food old", "Guarantee that food is fresh", "Add preservatives", "Freeze everything"], correct: 1 }
+                            ] }
+                    ] } },
+                { type: "listening_long", title: "Listening: Longer Lecture", data: { script: `Professor: Today we will discuss the concept of 'active listening.' Active listening is a communication technique that requires the listener to fully concentrate, understand, respond, and then remember what is said. It goes beyond just hearing words. Key components include giving your full attention, avoiding interruption, and providing feedback such as nodding or paraphrasing. For example, after a colleague speaks, you might say, 'So what I hear you saying is...' This shows you are engaged and clarifies understanding. Active listening builds trust and reduces conflict. In the workplace, it leads to fewer mistakes and better teamwork. In personal relationships, it makes the other person feel valued. However, many people struggle with active listening because they are planning their response instead of listening. Distractions like smartphones also get in the way. To practice, try the 'listening triangle': eyes, ears, and heart. Put away devices, maintain eye contact, and be curious about the other person's perspective. Studies show that active listening can improve negotiation outcomes and even medical diagnoses when doctors listen carefully to patients. It is a skill that can be learned and improved with deliberate practice. Try it in your next conversation. You might be surprised at how much more you understand.`,
+                    questions: [
+                        { text: "What is active listening?", options: ["Hearing words without focus", "Fully concentrating, understanding, and responding", "Talking more than listening", "Ignoring the speaker"], correct: 1 },
+                        { text: "What is a key component of active listening?", options: ["Interrupting often", "Giving full attention and avoiding interruption", "Multitasking", "Planning your response"], correct: 1 },
+                        { text: "What is an example of feedback in active listening?", options: ["Saying 'So what I hear you saying is...'", "Looking at your phone", "Changing the subject", "Walking away"], correct: 0 },
+                        { text: "What does active listening build?", options: ["Conflict", "Trust and reduces conflict", "Distrust", "Arguments"], correct: 1 },
+                        { text: "What is a common barrier?", options: ["Too much silence", "Planning your response instead of listening", "No distractions", "Perfect attention"], correct: 1 },
+                        { text: "What is the 'listening triangle'?", options: ["Eyes, ears, and heart", "Phone, laptop, TV", "Nose, mouth, hands", "Desk, chair, computer"], correct: 0 },
+                        { text: "What benefit does active listening have in medicine?", options: ["Faster appointments", "Better diagnoses when doctors listen", "Higher costs", "Less patient satisfaction"], correct: 1 }
+                    ] } },
+                { type: "speaking_task1", title: "Speaking Task 1: Independent", data: { prompt: "What is one change you would like to see in your school or community? Why is it important?", prepTime: 15, speakTime: 45 } },
+                { type: "speaking_task2", title: "Speaking Task 2: Integrated", data: { reading: "A proposal suggests extending the campus library hours until 2 AM during finals week.", listening: "Librarian: Extending hours sounds helpful, but we've tried it before. Very few students actually stay past midnight. The heating and electricity costs are significant. We'd rather use that budget to add more group study rooms, which are always in demand.", prompt: "Explain the librarian's perspective and the reasons given.", prepTime: 30, speakTime: 60 } },
+                { type: "writing_sentence_assembly", title: "Writing: Sentence Assembly (Q&A)", data: { items: [
+                        { question: "Does he arrive on time for work?", words: ["he", "always", "arrives", "on", "time", "for", "work"] },
+                        { question: "What are they saving money for?", words: ["they", "are", "saving", "money", "for", "a", "new", "car"] },
+                        { question: "Where does she love to sing?", words: ["she", "loves", "to", "sing", "in", "the", "shower"] },
+                        { question: "How should we treat other people's views?", words: ["we", "should", "respect", "other", "people's", "opinions"] },
+                        { question: "Where is the dog sleeping?", words: ["the", "dog", "is", "sleeping", "on", "the", "couch"] },
+                        { question: "Where should you write your name?", words: ["please", "write", "your", "name", "at", "the", "top"] },
+                        { question: "What does your neighbor have?", words: ["my", "neighbor", "has", "a", "beautiful", "garden"] }
+                    ] } },
+                { type: "writing_email", title: "Writing: Email Response", data: { scenario: `You received an email from the university library about an overdue book that you believe you already returned:`,
+                    emailBody: `Subject: Overdue Book Notice – "Introduction to Sociology"\n\nDear Student,\n\nOur records show that the book "Introduction to Sociology" (ISBN: 978-0-1234-5678-9), checked out under your name on February 10th, is now three weeks overdue. The late fee is currently $21.00 and will increase by $1.00 per day. If the book is not returned or renewed within 10 days, a hold will be placed on your account, preventing course registration.\n\nPlease return the book or contact us immediately if you believe this is an error.\n\nSincerely,\nUniversity Library Circulation Desk`,
+                    instructions: "Write a polite email response to the library. In your email: (1) explain that you believe you returned the book two weeks ago via the outside return slot, (2) ask them to check the shelves or the return records, (3) express your willingness to resolve the matter if the book cannot be found. Write approximately 120–180 words." } },
+                { type: "writing_academic_discussion", title: "Writing: Academic Discussion", data: { prompt: `Professor: Some people think that young people should focus on saving money for the future, such as for retirement or a house. Others believe that spending money on experiences like travel, concerts, or dining out is more valuable because life is short. What is your opinion? Please write a response of at least 150 words.`,
+                    comments: [
+                        { name: "Kate", text: "Saving is crucial for financial security. Emergencies happen, and having a savings account can prevent debt. Compound interest works best when you start early; saving in your twenties can grow significantly by retirement. Experiences are nice, but they don't pay the bills. A balanced approach is fine, but the priority should be building a safety net and investing for the long term. Delayed gratification is a hallmark of financial maturity.", agree: true },
+                        { name: "Jake", text: "You can always earn more money, but you cannot get back your youth. Traveling teaches you about different cultures, builds confidence, and creates memories that last a lifetime. Concerts and shared meals strengthen friendships. Being too focused on saving can lead to a boring, regret-filled life. Of course, don't be reckless, but don't postpone joy. Experience the world now.", agree: false }
+                    ] } }
+            ]
+        }
+    ];
+
+    // ====================== GLOBAL STATE & HELPERS ======================
+    let currentTestIdx = 0, currentSectionIdx = 0;
+    let userData = {};
+    let mediaRecorder = null, audioChunks = [], audioBlob = null;
+    let recognition = null;
+    let isRecording = false, recordingTimer = null, recordingSeconds = 0;
+    let transcriptText = "";
+    let micPermissionDenied = false;
+
+    function initAnswersForTest(testIdx) {
+        const test = TESTS[testIdx];
+        const ans = {};
+        test.sections.forEach((sec, idx) => {
+            if (sec.type === "reading_mcq") ans[idx] = { mcq: new Array(sec.data.questions.length).fill(null) };
+            else if (sec.type === "reading_fill") ans[idx] = { fill: new Array(sec.data.fillText.blanks.length).fill("") };
+            else if (sec.type === "listening_short") {
+                let totalQ = 0; sec.data.lectures.forEach(l => totalQ += l.questions.length);
+                ans[idx] = { mcq: new Array(totalQ).fill(null) };
+            } else if (sec.type === "listening_long") ans[idx] = { mcq: new Array(sec.data.questions.length).fill(null) };
+            else if (sec.type === "speaking_task1" || sec.type === "speaking_task2") ans[idx] = { transcript: "", audioBlob: null, duration: 0 };
+            else if (sec.type === "writing_sentence_assembly") ans[idx] = { sentences: new Array(sec.data.items.length).fill("") };
+            else if (sec.type === "writing_email" || sec.type === "writing_academic_discussion") ans[idx] = { answer: "" };
+        });
+        userData[testIdx] = ans;
+    }
+
+    function getCurrentAnswers() {
+        if (!userData[currentTestIdx]) initAnswersForTest(currentTestIdx);
+        return userData[currentTestIdx];
+    }
+
+    function updateMcq(sIdx, qIdx, val) { getCurrentAnswers()[sIdx].mcq[qIdx] = val; }
+    function updateFill(sIdx, fIdx, val) { getCurrentAnswers()[sIdx].fill[fIdx] = val; }
+    function updateSentence(sIdx, i, val) { getCurrentAnswers()[sIdx].sentences[i] = val; }
+    function updateWriting(sIdx, val) { getCurrentAnswers()[sIdx].answer = val; }
+    function updateSpeakingTranscript(sIdx, val) { getCurrentAnswers()[sIdx].transcript = val; }
+    function updateSpeakingAudio(sIdx, blob, dur) { getCurrentAnswers()[sIdx].audioBlob = blob; getCurrentAnswers()[sIdx].duration = dur; }
+
+    function countWords(text) { return text.trim().split(/\s+/).filter(w => w.length).length; }
+
+    // ====================== AI SCORING (speaking & writing) ======================
+    function scoreSpeakingAI(transcript, durationSeconds) {
+        if (!transcript || transcript.trim().length < 10) return { score: 0, feedback: "Insufficient response.", breakdown: { fluency:0, vocabulary:0, grammar:0, content:0 } };
+        const text = transcript.trim();
+        const words = countWords(text);
+        const effectiveDuration = durationSeconds > 0 ? durationSeconds : words / 2.5;
+        const wpm = effectiveDuration > 0 ? (words / effectiveDuration) * 60 : 120;
+        let fluency = 0;
+        if (wpm >= 120 && wpm <= 180) fluency = 10;
+        else if (wpm >= 90 && wpm <= 200) fluency = 8;
+        else if (wpm >= 60) fluency = 6;
+        else fluency = 4;
+        const fillers = (text.match(/\b(um|uh|like|you know|i mean|sort of|kind of|basically|actually|literally|so yeah|right)\b/gi) || []).length;
+        fluency = Math.max(1, fluency - Math.floor(fillers / 3));
+        const unique = new Set(text.toLowerCase().match(/\b\w+\b/g) || []).size;
+        const lexical = unique / Math.max(1, words);
+        let vocab = 0;
+        if (lexical > 0.6 && words > 80) vocab = 10;
+        else if (lexical > 0.5 && words > 50) vocab = 8;
+        else if (lexical > 0.4) vocab = 6;
+        else vocab = 4;
+        const grammarErrors = (text.match(/\b(ain't|gonna|wanna|should of|could of|would of|their going|there going|your welcome|alot of|more better|most best)\b/gi) || []).length;
+        let grammar = Math.max(2, 6 - grammarErrors);
+        const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+        if (sentences.length && text.length / sentences.length > 12 && grammarErrors === 0) grammar = 10;
+        let content = 0;
+        const hasConnectors = /\b(however|therefore|moreover|furthermore|consequently|nevertheless|in addition|for example|first|second|finally|thus|hence|accordingly)\b/i.test(text);
+        if (words >= 120 && hasConnectors) content = 10;
+        else if (words >= 80 && hasConnectors) content = 8;
+        else if (words >= 60) content = 6;
+        else content = 4;
+        if (words < 30) { fluency = Math.max(1, fluency-4); content = Math.max(1, content-3); }
+        let totalRaw = fluency + vocab + grammar + content;
+        totalRaw = Math.min(38, Math.max(4, totalRaw));
+        const score = Math.round((totalRaw / 38) * 30);
+        const final = Math.min(30, Math.max(3, score));
+        let fb = final >= 25 ? "Excellent! Fluent, well-organized, strong vocabulary." : final >= 20 ? "Good response. Minor improvements possible." : final >= 16 ? "Adequate. Work on organization and vocabulary variety." : final >= 10 ? "Basic. Elaborate more and use connectors." : "Limited. Try to speak more and structure your answer.";
+        return { score: final, feedback: fb, breakdown: { fluency: Math.round(fluency*2.5), vocabulary: Math.round(vocab*2.5), grammar: Math.round(grammar*2.5), content: Math.round(content*2.5) }, wpm: Math.round(wpm), wordCount: words };
+    }
+
+    function scoreWritingEssay(text) { if(!text||text.trim().length<30)return 0; const words=countWords(text); let score=15; if(words>=150)score+=5; else if(words>=120)score+=3; if(/\b(agree|disagree|believe|think|opinion|classmate|student)\b/i.test(text))score+=5; if(/\b(however|therefore|moreover|furthermore|in addition|for example|first|second|finally)\b/i.test(text))score+=4; const grammarErrors=(text.match(/\b(ain't|gonna|wanna|should of|could of)\b/gi)||[]).length; score=Math.max(4,score-grammarErrors); return Math.min(30,Math.round(score)); }
+    function scoreEmailResponse(text) { if(!text||text.trim().length<20)return 0; const words=countWords(text); let score=12; if(words>=120)score+=6; else if(words>=80)score+=3; if(/\b(dear|hello|hi)\b/i.test(text))score+=2; if(/\b(sincerely|best regards|regards|thank you)\b/i.test(text))score+=2; if(/\b(apologize|sorry|unfortunately|regret)\b/i.test(text))score+=2; return Math.min(30,score); }
+
+    function computeDetailedScores(testIdx) {
+        const test = TESTS[testIdx]; const ans = userData[testIdx];
+        if (!ans) return null;
+        let readingScore = 0, listeningScore = 0, speakingTotal = 0, speakingCount = 0, writingTotal = 0, writingCount = 0;
+        let readingRaw = 0, readingMax = 0, listeningRaw = 0, listeningMax = 0;
+        test.sections.forEach((sec, idx) => {
+            if (sec.type === "reading_mcq") {
+                const total = sec.data.questions.length; readingMax += total;
+                let correct = 0; sec.data.questions.forEach((q, i) => { if (ans[idx]?.mcq[i] === q.correct) correct++; });
+                readingRaw += correct;
+            } else if (sec.type === "reading_fill") {
+                const total = sec.data.fillText.blanks.length; readingMax += total;
+                let correct = 0; sec.data.fillText.blanks.forEach((b, i) => { if ((ans[idx]?.fill[i]||"").trim().toLowerCase() === b.answer.toLowerCase()) correct++; });
+                readingRaw += correct;
+            } else if (sec.type === "listening_short") {
+                let totalQ = 0, correct = 0, qC = 0;
+                sec.data.lectures.forEach(lecture => { lecture.questions.forEach((q, qi) => { totalQ++; if (ans[idx]?.mcq[qC] === q.correct) correct++; qC++; }); });
+                listeningMax += totalQ; listeningRaw += correct;
+            } else if (sec.type === "listening_long") {
+                const total = sec.data.questions.length; listeningMax += total;
+                let correct = 0; sec.data.questions.forEach((q, i) => { if (ans[idx]?.mcq[i] === q.correct) correct++; });
+                listeningRaw += correct;
+            } else if (sec.type === "speaking_task1" || sec.type === "speaking_task2") {
+                const result = scoreSpeakingAI(ans[idx]?.transcript||"", ans[idx]?.duration||0);
+                speakingTotal += result.score; speakingCount++;
+            } else if (sec.type === "writing_sentence_assembly") {
+                const items = sec.data.items; let correct = 0;
+                items.forEach((item, i) => {
+                    const user = (ans[idx]?.sentences[i]||"").trim().toLowerCase().replace(/\s+/g, ' ');
+                    if (user === item.words.join(' ').toLowerCase().replace(/\s+/g, ' ')) correct++;
+                });
+                writingTotal += Math.round((correct / items.length) * 30); writingCount++;
+            } else if (sec.type === "writing_academic_discussion") {
+                writingTotal += scoreWritingEssay(ans[idx]?.answer||""); writingCount++;
+            } else if (sec.type === "writing_email") {
+                writingTotal += scoreEmailResponse(ans[idx]?.answer||""); writingCount++;
+            }
+        });
+        readingScore = readingMax > 0 ? Math.round((readingRaw / readingMax) * 30) : 0;
+        listeningScore = listeningMax > 0 ? Math.round((listeningRaw / listeningMax) * 30) : 0;
+        return {
+            reading: Math.min(30, readingScore),
+            listening: Math.min(30, listeningScore),
+            speaking: speakingCount > 0 ? Math.round(speakingTotal / speakingCount) : 0,
+            writing: writingCount > 0 ? Math.round(writingTotal / writingCount) : 0,
+            total: readingScore + listeningScore + (speakingCount>0?Math.round(speakingTotal/speakingCount):0) + (writingCount>0?Math.round(writingTotal/writingCount):0)
+        };
+    }
+
+    function getProficiencyLevel(section, score) {
+        if (section === 'reading') return score >= 24 ? 'Advanced (24–30)' : score >= 18 ? 'High-Intermediate (18–23)' : score >= 4 ? 'Low-Intermediate (4–17)' : 'Below Low-Intermediate';
+        if (section === 'listening') return score >= 22 ? 'Advanced (22–30)' : score >= 17 ? 'High-Intermediate (17–21)' : score >= 9 ? 'Low-Intermediate (9–16)' : 'Below Low-Intermediate';
+        if (section === 'speaking') return score >= 25 ? 'Advanced (25–30)' : score >= 20 ? 'High-Intermediate (20–24)' : score >= 16 ? 'Low-Intermediate (16–19)' : score >= 10 ? 'Basic (10–15)' : 'Below Basic';
+        if (section === 'writing') return score >= 24 ? 'Advanced (24–30)' : score >= 17 ? 'High-Intermediate (17–23)' : score >= 13 ? 'Low-Intermediate (13–16)' : score >= 7 ? 'Basic (7–12)' : 'Below Basic';
+        return '';
+    }
+    function getLevelClass(section, score) {
+        const level = getProficiencyLevel(section, score);
+        if (level.includes('Advanced')) return 'level-advanced';
+        if (level.includes('High-Intermediate')) return 'level-high-int';
+        if (level.includes('Low-Intermediate')) return 'level-low-int';
+        return 'level-basic';
+    }
+
+    function renderScoreReport(scores) {
+        const sd = document.getElementById("scoreDisplay");
+        sd.innerHTML = `
+        <div class="final-score"><i class="fas fa-star"></i> TOEFL iBT Total Score: ${scores.total} / 120</div>
+        <div class="score-detail"><div style="display:flex;justify-content:space-between;"><div><i class="fas fa-book-open"></i> <strong>Reading</strong></div><div><span class="score-level ${getLevelClass('reading',scores.reading)}">${getProficiencyLevel('reading',scores.reading)}</span></div></div><div style="font-size:2rem;">${scores.reading}/30</div><div class="score-bar"><div class="score-bar-fill" style="width:${(scores.reading/30)*100}%;"></div></div></div>
+        <div class="score-detail"><div style="display:flex;justify-content:space-between;"><div><i class="fas fa-headphones"></i> <strong>Listening</strong></div><div><span class="score-level ${getLevelClass('listening',scores.listening)}">${getProficiencyLevel('listening',scores.listening)}</span></div></div><div style="font-size:2rem;">${scores.listening}/30</div></div>
+        <div class="score-detail"><div style="display:flex;justify-content:space-between;"><div><i class="fas fa-microphone-alt"></i> <strong>Speaking</strong></div><div><span class="score-level ${getLevelClass('speaking',scores.speaking)}">${getProficiencyLevel('speaking',scores.speaking)}</span></div></div><div style="font-size:2rem;">${scores.speaking}/30</div></div>
+        <div class="score-detail"><div style="display:flex;justify-content:space-between;"><div><i class="fas fa-pencil-alt"></i> <strong>Writing</strong></div><div><span class="score-level ${getLevelClass('writing',scores.writing)}">${getProficiencyLevel('writing',scores.writing)}</span></div></div><div style="font-size:2rem;">${scores.writing}/30</div></div>
+        <button id="restartTestBtn"><i class="fas fa-undo-alt"></i> Restart Test</button>`;
+        document.getElementById("restartTestBtn")?.addEventListener("click", () => location.reload());
+    }
+
+    // ====================== MICROPHONE (only on explicit click, no auto-repeat) ======================
+    async function startMicRecording(sectionIdx) {
+        if (micPermissionDenied) {
+            alert("Microphone permission was denied. You can type your answer instead; it will still be graded.");
+            return false;
+        }
+        audioChunks = []; audioBlob = null; transcriptText = ""; recordingSeconds = 0; isRecording = true;
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            micPermissionDenied = false;
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+                audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                updateSpeakingAudio(sectionIdx, audioBlob, recordingSeconds);
+                stream.getTracks().forEach(t => t.stop());
+                isRecording = false;
+                updateSpeakingTranscript(sectionIdx, transcriptText);
+            };
+            mediaRecorder.start(100);
+            if (window.SpeechRecognition || window.webkitSpeechRecognition) {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SR();
+                recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-US';
+                recognition.onresult = (event) => {
+                    let interim = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        if (event.results[i].isFinal) transcriptText += event.results[i][0].transcript + ' ';
+                        else interim += event.results[i][0].transcript;
+                    }
+                    document.getElementById('liveTranscript').textContent = (transcriptText + interim) || 'Listening...';
+                    updateSpeakingTranscript(sectionIdx, transcriptText.trim());
+                };
+                recognition.onend = () => { if (isRecording) try { recognition.start(); } catch(e) {} };
+                try { recognition.start(); } catch(e) {}
+            }
+            recordingTimer = setInterval(() => { recordingSeconds++; updateTimerDisplay(); }, 1000);
+            updateTimerDisplay();
+            return true;
+        } catch (err) {
+            console.warn(err);
+            micPermissionDenied = true;
+            alert("Microphone access denied. You can type your answer; it will still be graded.");
+            isRecording = false;
+            return false;
+        }
+    }
+
+    function stopMicRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        if (recordingTimer) clearInterval(recordingTimer);
+        if (recognition) try { recognition.stop(); } catch(e) {}
+        isRecording = false;
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const el = document.getElementById('timerDisplay');
+        if (el) { const m = Math.floor(recordingSeconds/60); const s = recordingSeconds%60; el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+    }
+
+    // ====================== RENDER SECTION ======================
+    function renderSection() {
+        const container = document.getElementById("dynamicContent");
+        if (!container) return;
+        const test = TESTS[currentTestIdx];
+        const section = test.sections[currentSectionIdx];
+        const answers = getCurrentAnswers();
+        container.innerHTML = "";
+
+        if (section.type === "reading_mcq") {
+            container.innerHTML = `<div class="passage-box"><i class="fas fa-book-open"></i> <strong>Reading Passage</strong><br>${section.data.passage}</div>`;
+            section.data.questions.forEach((q, idxQ) => {
+                const checked = answers[currentSectionIdx]?.mcq[idxQ];
+                let opts = q.options.map((opt, oi) => `<div class="option"><input type="radio" name="rd_${idxQ}" value="${oi}" id="rd_${idxQ}_${oi}" ${checked===oi?'checked':''}> <label for="rd_${idxQ}_${oi}">${String.fromCharCode(65+oi)}. ${opt}</label></div>`).join('');
+                container.insertAdjacentHTML('beforeend', `<div class="question-item"><div class="question-text">${idxQ+1}. ${q.text}</div><div class="options">${opts}</div></div>`);
+            });
+            section.data.questions.forEach((_, idxQ) => {
+                document.querySelectorAll(`input[name="rd_${idxQ}"]`).forEach(r => r.addEventListener("change", e => updateMcq(currentSectionIdx, idxQ, parseInt(e.target.value))));
+            });
+        } else if (section.type === "reading_fill") {
+            const data = section.data;
+            container.innerHTML = `<h3 style="color:#d4ffb0;"><i class="fas fa-pencil-alt"></i> Fill in the missing letters</h3><div class="academic-text" id="fillTextContainer"></div>`;
+            const fillContainer = document.getElementById("fillTextContainer");
+            let rawText = data.fillText.text, lastIndex = 0, parts = [];
+            data.fillText.blanks.forEach((blank, idx) => {
+                const pos = rawText.indexOf(blank.placeholder, lastIndex);
+                if (pos !== -1) {
+                    parts.push(rawText.substring(lastIndex, pos));
+                    const currentVal = answers[currentSectionIdx]?.fill[idx] || "";
+                    parts.push(`<span class="fill-blank-inline"><span>${blank.placeholder.replace('___','_'.repeat(blank.missingCount))}</span><input type="text" id="fill_${idx}" value="${escapeHtml(currentVal)}" placeholder="${blank.missingCount} letters" style="width:140px;"><span class="missing-hint">(${blank.missingCount})</span></span>`);
+                    lastIndex = pos + blank.placeholder.length;
+                }
+            });
+            parts.push(rawText.substring(lastIndex));
+            fillContainer.innerHTML = parts.join('');
+            data.fillText.blanks.forEach((_, idx) => {
+                document.getElementById(`fill_${idx}`)?.addEventListener("input", e => updateFill(currentSectionIdx, idx, e.target.value));
+            });
+        } else if (section.type === "listening_short") {
+            let html = `<div><i class="fas fa-headphones"></i> <strong>Two Short Lectures</strong><br>`;
+            let globalQ = 0;
+            section.data.lectures.forEach((lecture, lIdx) => {
+                html += `<div class="lecture-block"><button class="audio-btn" id="playShort${lIdx}"><i class="fas fa-play"></i> Play</button><button class="audio-btn" id="transShort${lIdx}"><i class="fas fa-scroll"></i> Transcript</button><div id="transShortDiv${lIdx}" style="display:none;margin-top:0.5rem;background:#00000066;padding:0.5rem;border-radius:1rem;">${lecture.script}</div></div>`;
+                lecture.questions.forEach((q, qi) => {
+                    const checked = answers[currentSectionIdx]?.mcq[globalQ];
+                    let opts = q.options.map((opt, oi) => `<div class="option"><input type="radio" name="short_${globalQ}" value="${oi}" id="short_${globalQ}_${oi}" ${checked===oi?'checked':''}> <label>${String.fromCharCode(65+oi)}. ${opt}</label></div>`).join('');
+                    html += `<div class="question-item"><div class="question-text">${globalQ+1}. ${q.text}</div><div class="options">${opts}</div></div>`;
+                    globalQ++;
+                });
+            });
+            container.innerHTML = html;
+            section.data.lectures.forEach((lecture, lIdx) => {
+                document.getElementById(`playShort${lIdx}`).onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(lecture.script)); };
+                document.getElementById(`transShort${lIdx}`).onclick = function() {
+                    const div = document.getElementById(`transShortDiv${lIdx}`);
+                    div.style.display = div.style.display === "none" ? "block" : "none";
+                    this.innerHTML = div.style.display === "block" ? '<i class="fas fa-eye-slash"></i> Hide' : '<i class="fas fa-scroll"></i> Transcript';
+                };
+            });
+            for (let i = 0; i < globalQ; i++) {
+                document.querySelectorAll(`input[name="short_${i}"]`).forEach(r => r.addEventListener("change", e => updateMcq(currentSectionIdx, i, parseInt(e.target.value))));
+            }
+        } else if (section.type === "listening_long") {
+            container.innerHTML = `<div><i class="fas fa-headphones"></i> <strong>Longer Lecture</strong><br><button class="audio-btn" id="playLong"><i class="fas fa-play"></i> Play</button><button class="audio-btn" id="transLong"><i class="fas fa-scroll"></i> Transcript</button><div id="transLongDiv" style="display:none;margin-top:0.8rem;background:#00000066;padding:0.8rem;border-radius:1rem;">${section.data.script}</div></div>`;
+            document.getElementById("playLong").onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(section.data.script)); };
+            document.getElementById("transLong").onclick = function() {
+                const div = document.getElementById("transLongDiv");
+                div.style.display = div.style.display === "none" ? "block" : "none";
+                this.innerHTML = div.style.display === "block" ? '<i class="fas fa-eye-slash"></i> Hide' : '<i class="fas fa-scroll"></i> Transcript';
+            };
+            section.data.questions.forEach((q, idxQ) => {
+                const checked = answers[currentSectionIdx]?.mcq[idxQ];
+                let opts = q.options.map((opt, oi) => `<div class="option"><input type="radio" name="long_${idxQ}" value="${oi}" id="long_${idxQ}_${oi}" ${checked===oi?'checked':''}> <label>${String.fromCharCode(65+oi)}. ${opt}</label></div>`).join('');
+                container.insertAdjacentHTML('beforeend', `<div class="question-item"><div class="question-text">${idxQ+1}. ${q.text}</div><div class="options">${opts}</div></div>`);
+            });
+            section.data.questions.forEach((_, idxQ) => {
+                document.querySelectorAll(`input[name="long_${idxQ}"]`).forEach(r => r.addEventListener("change", e => updateMcq(currentSectionIdx, idxQ, parseInt(e.target.value))));
+            });
+        } else if (section.type === "speaking_task1" || section.type === "speaking_task2") {
+            const data = section.data;
+            const savedTranscript = answers[currentSectionIdx]?.transcript || "";
+            const audioURL = answers[currentSectionIdx]?.audioBlob ? URL.createObjectURL(answers[currentSectionIdx].audioBlob) : null;
+            let integratedHTML = '';
+            if (section.type === "speaking_task2") {
+                integratedHTML = `<div class="passage-box" style="max-height:200px;"><i class="fas fa-file-alt"></i> <strong>Reading:</strong><br>${data.reading}</div><div class="lecture-block"><button class="audio-btn" id="playIntegratedAudio"><i class="fas fa-play"></i> Play Listening</button><div style="margin-top:0.5rem;background:#00000066;padding:0.5rem;border-radius:1rem;">${data.listening}</div></div>`;
+            }
+            container.innerHTML = `${integratedHTML}<div class="passage-box"><i class="fas fa-microphone-alt"></i> <strong>Speaking Prompt</strong><br>${data.prompt}</div>
+            <div class="mic-container">
+                <div class="timer-display" id="timerDisplay">00:00</div>
+                <div class="mic-circle" id="micCircle"><i class="fas fa-microphone"></i></div>
+                <div style="margin-top:0.5rem;">
+                    <button id="btnStartRecord" class="btn-record"><i class="fas fa-circle"></i> Start Recording</button>
+                    <button id="btnStopRecord" class="btn-stop" disabled><i class="fas fa-stop"></i> Stop</button>
+                    ${audioURL ? `<button id="btnPlayback" class="audio-btn"><i class="fas fa-play"></i> Play Recording</button>` : ''}
+                </div>
+                <div class="transcript-box" id="liveTranscript">${savedTranscript || 'Your transcribed speech will appear here...'}</div>
+                <textarea rows="3" placeholder="Or type your answer here if mic is unavailable..." id="speakTypeArea" style="margin-top:0.5rem;">${escapeHtml(savedTranscript)}</textarea>
+            </div>`;
+            if (section.type === "speaking_task2") {
+                document.getElementById("playIntegratedAudio")?.addEventListener("click", () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(data.listening)); });
+            }
+            const micCircle = document.getElementById("micCircle");
+            const btnStart = document.getElementById("btnStartRecord");
+            const btnStop = document.getElementById("btnStopRecord");
+            const speakTypeArea = document.getElementById("speakTypeArea");
+            speakTypeArea?.addEventListener("input", e => { updateSpeakingTranscript(currentSectionIdx, e.target.value); document.getElementById("liveTranscript").textContent = e.target.value || '...'; });
+            btnStart.onclick = async () => {
+                if (isRecording) return;
+                const success = await startMicRecording(currentSectionIdx);
+                if (success) { micCircle.classList.add('recording'); btnStart.disabled = true; btnStop.disabled = false; document.getElementById("liveTranscript").textContent = 'Listening...'; }
+            };
+            btnStop.onclick = () => {
+                stopMicRecording(); micCircle.classList.remove('recording'); btnStart.disabled = false; btnStop.disabled = true;
+                if (speakTypeArea && transcriptText.trim()) speakTypeArea.value = transcriptText.trim();
+            };
+            micCircle.onclick = () => { if (isRecording) btnStop.click(); else btnStart.click(); };
+            if (audioURL) document.getElementById("btnPlayback")?.addEventListener("click", () => { new Audio(audioURL).play(); });
+        } else if (section.type === "writing_sentence_assembly") {
+            let html = `<div class="passage-box"><i class="fas fa-code-branch"></i> <strong>${section.data.instructions}</strong></div>`;
+            section.data.items.forEach((item, idxS) => {
+                const shuffled = [...item.words].sort(() => Math.random() - 0.5);
+                const currentAns = answers[currentSectionIdx]?.sentences[idxS] || "";
+                html += `<div class="sentence-item"><div class="qa-prompt"><strong>Q${idxS+1}:</strong> ${item.question}</div><div class="word-bank"><strong>Words:</strong> ${shuffled.map(w => `<span class="word-chip">${w}</span>`).join(' ')}</div><textarea rows="2" placeholder="Type the correct sentence..." id="sent_${idxS}">${escapeHtml(currentAns)}</textarea></div>`;
+            });
+            container.innerHTML = html;
+            section.data.items.forEach((_, idxS) => {
+                document.getElementById(`sent_${idxS}`)?.addEventListener("input", e => updateSentence(currentSectionIdx, idxS, e.target.value));
+            });
+        } else if (section.type === "writing_email") {
+            container.innerHTML = `<div class="email-scenario"><div class="email-header"><i class="fas fa-envelope"></i> Scenario:</div><p>${section.data.scenario}</p></div><div class="passage-box" style="border-left:4px solid #ffcc6e;"><pre style="color:#d0ffb5;white-space:pre-wrap;">${section.data.emailBody}</pre></div><div class="qa-prompt">${section.data.instructions}</div><textarea rows="12" id="emailArea" placeholder="Write your email...">${escapeHtml(answers[currentSectionIdx]?.answer||"")}</textarea>`;
+            document.getElementById("emailArea")?.addEventListener("input", e => updateWriting(currentSectionIdx, e.target.value));
+        } else if (section.type === "writing_academic_discussion") {
+            const data = section.data;
+            container.innerHTML = `<div class="passage-box"><strong>Professor:</strong> ${data.prompt}</div><div class="comment-box comment-agree"><strong>${data.comments[0].name} (agrees):</strong> ${data.comments[0].text}</div><div class="comment-box comment-disagree"><strong>${data.comments[1].name} (disagrees):</strong> ${data.comments[1].text}</div><hr><textarea rows="10" id="discussArea" placeholder="Write your response (at least 150 words)...">${escapeHtml(answers[currentSectionIdx]?.answer||"")}</textarea>`;
+            document.getElementById("discussArea")?.addEventListener("input", e => updateWriting(currentSectionIdx, e.target.value));
+        }
+        updateProgressUI();
+    }
+
+    function updateProgressUI() {
+        const test = TESTS[currentTestIdx];
+        const stepsDiv = document.getElementById("stepProgress");
+        stepsDiv.innerHTML = "";
+        test.sections.forEach((_, idx) => {
+            const step = document.createElement("div"); step.classList.add("step");
+            if (idx === currentSectionIdx) step.classList.add("active");
+            else if (idx < currentSectionIdx) step.classList.add("completed");
+            step.innerText = idx + 1; stepsDiv.appendChild(step);
+        });
+        document.getElementById("sectionTitle").innerHTML = `${test.sections[currentSectionIdx].title} (${currentSectionIdx+1}/${test.sections.length})`;
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+
+    function goPrev() { if(isRecording) stopMicRecording(); if(currentSectionIdx>0){ currentSectionIdx--; renderSection(); } else alert("First section."); }
+    function goNext() {
+        if(isRecording) stopMicRecording();
+        if(currentSectionIdx === TESTS[currentTestIdx].sections.length-1) {
+            const scores = computeDetailedScores(currentTestIdx);
+            document.getElementById("scoreDisplay").style.display = "block";
+            renderScoreReport(scores);
+            document.getElementById("prevBtn").style.display = "none";
+            document.getElementById("nextBtn").style.display = "none";
+            return;
+        }
+        currentSectionIdx++; renderSection();
+    }
+
+    function startTest(idx) {
+        currentTestIdx = idx; currentSectionIdx = 0;
+        if (!userData[currentTestIdx]) initAnswersForTest(currentTestIdx);
+        document.getElementById("testSelectionScreen").style.display = "none";
+        document.getElementById("examArea").style.display = "block";
+        document.getElementById("scoreDisplay").style.display = "none";
+        document.getElementById("prevBtn").style.display = ""; document.getElementById("nextBtn").style.display = "";
+        renderSection();
+    }
+    function showMenu() { if(isRecording) stopMicRecording(); document.getElementById("testSelectionScreen").style.display="block"; document.getElementById("examArea").style.display="none"; }
+
+    document.querySelectorAll(".test-card").forEach(card => card.addEventListener("click", () => startTest(parseInt(card.dataset.test))));
+    document.getElementById("backToMenuBtn").addEventListener("click", showMenu);
+    document.getElementById("prevBtn").addEventListener("click", goPrev);
+    document.getElementById("nextBtn").addEventListener("click", goNext);
+    showMenu();
+</script>
+</body>
+</html>
